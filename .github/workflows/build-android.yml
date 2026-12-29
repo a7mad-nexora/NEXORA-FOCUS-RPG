@@ -1,4 +1,4 @@
-name: Build NEXORA Android APK
+name: Build NEXORA Release AAB
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build-aab:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,12 +31,27 @@ jobs:
           if ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
             sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-8527605176324864~2521766561"/>\n    </application>|' "$MANIFEST"
           fi
-      - working-directory: ./android
+      - name: Generate Release Keystore
+        run: |
+          keytool -genkey -v -keystore android/app/nexora-release-key.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias nexora \
+            -storepass am50607761 \
+            -keypass am50607761 \
+            -dname "CN=NEXORA, OU=Dev, O=NEXORA, L=Kuwait, S=Kuwait, C=KW"
+      - name: Build Signed Release AAB
+        working-directory: ./android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file=nexora-release-key.jks \
+            -Pandroid.injected.signing.store.password=am50607761 \
+            -Pandroid.injected.signing.key.alias=nexora \
+            -Pandroid.injected.signing.key.password=am50607761
       - uses: actions/upload-artifact@v4
         with:
-          name: nexora-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          name: nexora-release-aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/nexora-release-key.jks
+          retention-days: 30
