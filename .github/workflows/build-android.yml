@@ -24,6 +24,12 @@ jobs:
             npx cap add android
           fi
       - run: npx cap sync android
+      - name: Add AdMob App ID to AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
+            sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-8527605176324864~2521766561"/>\n    </application>|' "$MANIFEST"
+          fi
       - working-directory: ./android
         run: |
           chmod +x gradlew
