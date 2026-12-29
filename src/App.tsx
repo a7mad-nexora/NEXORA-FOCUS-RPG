@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 import { Capacitor } from '@capacitor/core';
+import { AdMob, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
 import {
   Sparkles, Home, User, Bell, Settings, Zap, Trophy, Flame,
   CheckCircle2, Circle, RotateCcw, Globe, Download, Award, Check,
@@ -264,6 +265,17 @@ export default function App() {
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       LocalNotifications.requestPermissions().catch(() => {});
+      AdMob.initialize({})
+        .then(() =>
+          AdMob.showBanner({
+            adId: 'ca-app-pub-8527605176324864/4439005973',
+            adSize: BannerAdSize.ADAPTIVE_BANNER,
+            position: BannerAdPosition.BOTTOM_CENTER,
+            margin: 64,
+            isTesting: true
+          })
+        )
+        .catch(() => {});
     }
   }, []);
 
@@ -586,7 +598,7 @@ export default function App() {
   ] as const;
 
   return (
-    <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen bg-[#04040C] text-slate-100 pb-24" style={{ fontFamily: isRtl ? "'Cairo', sans-serif" : "'Inter', sans-serif" }}>
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen bg-[#04040C] text-slate-100 pb-36" style={{ fontFamily: isRtl ? "'Cairo', sans-serif" : "'Inter', sans-serif" }}>
       <style>{`
         .card { background: rgba(16, 18, 36, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
         .btn-main { background: linear-gradient(135deg, ${theme.primary}, ${theme.secondary}); }
