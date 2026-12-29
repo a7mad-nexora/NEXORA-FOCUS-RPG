@@ -734,6 +734,191 @@ export default function App() {
           </div>
         )}
 
+        {activeTab === 'stats' && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="card rounded-2xl p-4 text-center">
+                <Timer className="w-5 h-5 mx-auto mb-1" style={{ color: theme.primary }} />
+                <div className="text-2xl font-extrabold text-white">{weekFocusTotal}</div>
+                <div className="text-[11px] text-slate-400">{isRtl ? 'دقيقة تركيز (آخر 7 أيام)' : 'Focus mins (7d)'}</div>
+              </div>
+              <div className="card rounded-2xl p-4 text-center">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 mx-auto mb-1" />
+                <div className="text-2xl font-extrabold text-white">{weekTasksTotal}</div>
+                <div className="text-[11px] text-slate-400">{isRtl ? 'مهمة مكتملة (آخر 7 أيام)' : 'Tasks done (7d)'}</div>
+              </div>
+            </div>
+
+            <section className="card rounded-3xl p-5 space-y-4">
+              <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+                <BarChart3 className="w-5 h-5" style={{ color: theme.primary }} />
+                {isRtl ? 'نشاط آخر 7 أيام' : 'Last 7 Days Activity'}
+              </h2>
+              <div className="flex items-end justify-between gap-2 h-40 pt-4">
+                {last7Days.map((dayKey) => {
+                  const mins = state.dailyStats[dayKey]?.focusMinutes || 0;
+                  const heightPct = Math.max(8, Math.round((mins / maxDayFocus) * 100));
+                  const label = dayKey.slice(5);
+                  return (
+                    <div key={dayKey} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                      <span className="text-[10px] font-bold text-slate-300">{mins}m</span>
+                      <div className="w-full max-w-[32px] bg-white/5 rounded-t-lg overflow-hidden h-full flex items-end">
+                        <div className="w-full btn-main rounded-t-lg transition-all duration-500" style={{ height: `${heightPct}%` }} />
+                      </div>
+                      <span className="text-[10px] text-slate-400">{label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {activeTab === 'shop' && (
+          <div className="space-y-4">
+            <div className="card rounded-3xl p-5 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+                  <ShoppingBag className="w-5 h-5" style={{ color: theme.primary }} />
+                  {isRtl ? 'متجر الثيمات' : 'Theme Shop'}
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">{isRtl ? 'اشترِ ثيمات جديدة باستخدام عملاتك.' : 'Unlock new themes with your coins.'}</p>
+              </div>
+              <div className="px-3.5 py-2 rounded-2xl bg-white/10 text-sm font-extrabold text-amber-300">
+                {state.coins} 🪙
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {THEMES.map((item) => {
+                const owned = state.ownedThemes.includes(item.id);
+                const active = state.activeTheme === item.id;
+                return (
+                  <div key={item.id} className="card rounded-3xl p-4 flex flex-col justify-between gap-4" style={{ borderColor: active ? `${item.primary}aa` : undefined }}>
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-2xl shrink-0" style={{ background: `linear-gradient(135deg, ${item.primary}, ${item.secondary})` }} />
+                      <div>
+                        <div className="text-sm font-extrabold text-white">{isRtl ? item.ar : item.en}</div>
+                        <div className="text-xs text-slate-400">{item.price === 0 ? (isRtl ? 'مجاني' : 'Free') : `${item.price} 🪙`}</div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleBuyOrEquipTheme(item)}
+                      className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : owned ? 'bg-white/10 text-white' : 'btn-main text-white'}`}
+                    >
+                      {active ? (
+                        <><Check className="w-4 h-4" /> {isRtl ? 'مفعّل حالياً' : 'Active'}</>
+                      ) : owned ? (
+                        isRtl ? 'تفعيل الثيم' : 'Equip Theme'
+                      ) : (
+                        isRtl ? `شراء (${item.price} 🪙)` : `Buy (${item.price} 🪙)`
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'profile' && (
+          <div className="space-y-5">
+            <section className="card rounded-3xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-3xl border border-white/15">
+                    {state.avatar}
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-extrabold text-white">{state.name}</h2>
+                    <div className="text-xs font-bold" style={{ color: theme.primary }}>
+                      {isRtl ? `المستوى ${levelInfo.level} · ${evoStage.ar}` : `Level ${levelInfo.level} · ${evoStage.en}`}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setProfileDraft({ name: state.name, bio: state.bio, avatar: state.avatar });
+                    setEditingProfile(!editingProfile);
+                  }}
+                  className="p-2.5 rounded-xl bg-white/10 text-slate-200"
+                >
+                  <Edit3 className="w-4 h-4" />
+                </button>
+              </div>
+
+              {!editingProfile ? (
+                <p className="text-sm text-slate-300">{state.bio}</p>
+              ) : (
+                <div className="space-y-3 pt-2 border-t border-white/10">
+                  <div className="flex flex-wrap gap-2">
+                    {AVATARS.map((av) => (
+                      <button
+                        key={av}
+                        onClick={() => setProfileDraft((d) => ({ ...d, avatar: av }))}
+                        className={`w-10 h-10 rounded-xl text-xl flex items-center justify-center border ${profileDraft.avatar === av ? 'bg-white/20 border-white/40' : 'bg-white/5 border-white/10'}`}
+                      >
+                        {av}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    value={profileDraft.name}
+                    onChange={(e) => setProfileDraft((d) => ({ ...d, name: e.target.value }))}
+                    placeholder={isRtl ? 'الاسم' : 'Name'}
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
+                  />
+                  <input
+                    value={profileDraft.bio}
+                    onChange={(e) => setProfileDraft((d) => ({ ...d, bio: e.target.value }))}
+                    placeholder={isRtl ? 'نبذة عنك' : 'Bio'}
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
+                  />
+                  <div className="flex gap-2">
+                    <button onClick={() => setEditingProfile(false)} className="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">{isRtl ? 'إلغاء' : 'Cancel'}</button>
+                    <button
+                      onClick={() => {
+                        setState((p: typeof state) => ({
+                          ...p,
+                          name: profileDraft.name.trim() || p.name,
+                          bio: profileDraft.bio.trim() || p.bio,
+                          avatar: profileDraft.avatar
+                        }));
+                        setEditingProfile(false);
+                        showToast(isRtl ? 'تم حفظ التعديلات!' : 'Profile updated!');
+                      }}
+                      className="flex-1 py-2.5 rounded-xl btn-main text-xs font-bold text-white"
+                    >
+                      {isRtl ? 'حفظ' : 'Save'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="card rounded-3xl p-5 space-y-3">
+              <h3 className="text-base font-extrabold text-white flex items-center gap-2">
+                <Award className="w-5 h-5 text-amber-400" />
+                {isRtl ? `الشارات (${unlockedBadges.length}/${BADGES_DEF.length})` : `Badges (${unlockedBadges.length}/${BADGES_DEF.length})`}
+              </h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                {BADGES_DEF.map((badge) => {
+                  const unlocked = state.xp >= badge.reqXp && state.streak >= badge.reqStreak;
+                  return (
+                    <div key={badge.id} className={`p-3 rounded-2xl border flex items-center gap-2.5 ${unlocked ? 'bg-white/[0.06] border-white/20' : 'bg-white/[0.02] border-white/5 opacity-50'}`}>
+                      <span className="text-2xl">{badge.icon}</span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">{badge[state.lang].title}</div>
+                        <div className="text-[10px] text-slate-400 truncate">{badge[state.lang].desc}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        )}
+
         {activeTab === 'notifications' && (
           <div className="space-y-4">
             <div className="card rounded-3xl p-4 space-y-2.5">
