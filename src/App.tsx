@@ -258,6 +258,11 @@ export default function App() {
     [last7Days, state.dailyStats]
   );
 
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 4000);
+  };
+
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }, [state]);
@@ -265,17 +270,21 @@ export default function App() {
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       LocalNotifications.requestPermissions().catch(() => {});
-      AdMob.initialize({})
+      AdMob.initialize({
+        initializeForTesting: true
+      })
         .then(() =>
           AdMob.showBanner({
-            adId: 'ca-app-pub-8527605176324864/4439005973',
+            adId: 'ca-app-pub-3940256099942544/6300978111',
             adSize: BannerAdSize.ADAPTIVE_BANNER,
             position: BannerAdPosition.BOTTOM_CENTER,
             margin: 64,
             isTesting: true
           })
         )
-        .catch(() => {});
+        .catch((err) => {
+          showToast('AdMob Error: ' + (err?.message || JSON.stringify(err)));
+        });
     }
   }, []);
 
@@ -321,11 +330,6 @@ export default function App() {
   const timeLeft = state.timerEndAt
     ? Math.max(0, Math.ceil((state.timerEndAt - nowMs) / 1000))
     : state.timerPausedLeft;
-
-  const showToast = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3200);
-  };
 
   const grantReward = useCallback(
     (
