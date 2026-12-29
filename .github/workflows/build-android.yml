@@ -33,7 +33,7 @@ jobs:
           fi
       - name: Generate Release Keystore
         run: |
-          keytool -genkey -v -keystore android/app/nexora-release-key.jks \
+          keytool -genkey -v -keystore "$GITHUB_WORKSPACE/android/app/nexora-release-key.jks" \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -alias nexora \
             -storepass am50607761 \
@@ -44,7 +44,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file=nexora-release-key.jks \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/nexora-release-key.jks" \
             -Pandroid.injected.signing.store.password=am50607761 \
             -Pandroid.injected.signing.key.alias=nexora \
             -Pandroid.injected.signing.key.password=am50607761
